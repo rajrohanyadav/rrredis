@@ -44,9 +44,8 @@ fn handle(stream: TcpStream) -> io::Result<()> {
         let n = match (&mut reader).take(MAX_LINE).read_line(&mut line) {
             Ok(n) => {
                 if n as u64 == MAX_LINE && !line.ends_with('\n') {
-                    writer.write_all(&encode_value(&resp::Value::Error(
-                        ERR_LINE_TOO_LONG.into(),
-                    )))?;
+                    writer
+                        .write_all(&encode_value(&resp::Value::Error(ERR_LINE_TOO_LONG.into())))?;
                     stream.shutdown(Shutdown::Write)?;
                     stream.set_read_timeout(Some(Duration::from_secs(1)))?;
                     let _ = io::copy(&mut (&mut reader).take(DRAIN_LIMIT), &mut io::sink());
@@ -55,9 +54,7 @@ fn handle(stream: TcpStream) -> io::Result<()> {
                 n
             }
             Err(e) if e.kind() == io::ErrorKind::InvalidData => {
-                writer.write_all(&encode_value(&resp::Value::Error(
-                    ERR_INVALID_UTF_8.into(),
-                )))?;
+                writer.write_all(&encode_value(&resp::Value::Error(ERR_INVALID_UTF_8.into())))?;
                 continue;
             }
             Err(e) => return Err(e),
