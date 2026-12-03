@@ -46,7 +46,7 @@ impl Value {
 }
 
 #[derive(Debug, PartialEq)]
-enum ParseError {
+pub(crate) enum ParseError {
     Incomplete,
     Invalid(String),
 }
@@ -152,7 +152,7 @@ fn parse_at(buf: &[u8], depth: usize) -> Result<(Value, usize), ParseError> {
     }
 }
 
-fn parse(buf: &[u8]) -> Result<(Value, usize), ParseError> {
+pub(crate) fn parse(buf: &[u8]) -> Result<(Value, usize), ParseError> {
     parse_at(buf, 0)
 }
 
@@ -264,7 +264,7 @@ mod tests {
     #[test]
     fn parses_to_correct_resp_value() {
         for (input, expected) in valid_frames() {
-            let (out, consumed) = parse(&input).unwrap();
+            let (out, consumed) = parse(input).unwrap();
             assert_eq!(out, expected, "input being parsed {input:?}");
             assert_eq!(consumed, input.len(), "input being consumed {input:?}");
         }
